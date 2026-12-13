@@ -1,0 +1,49 @@
+id = "sevenatenein/system-info"
+name = "System Info"
+version = "1.0.0"
+plugin_api = 43
+author = "SevenAteNein"
+license = "MIT"
+dependencies = ["fastfetch"]
+tags = ["bar", "panel", "system", "utility"]
+icon = "info-circle"
+description = "A snowflake in the bar that drops down everything fastfetch knows about the computer."
+
+# The bar button: a white snowflake. Click it to open or close the panel.
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [[widget.setting]]
+  key = "icon_size"
+  type = "int"
+  label_key = "settings.icon_size.label"
+  description_key = "settings.icon_size.description"
+  default = 18
+  min = 10
+  max = 48
+
+  [[widget.setting]]
+  key = "icon_path"
+  type = "file"
+  label_key = "settings.icon_path.label"
+  description_key = "settings.icon_path.description"
+  default = ""
+
+# The dropdown: fastfetch's modules as label / value rows, attached to the bar
+# next to the button that opened it.
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 620
+height = 760
+placement = "attached"
+position = "auto"
+open_near_click = true
+
+  [[panel.setting]]
+  key = "fastfetch_args"
+  type = "string"
+  label_key = "settings.fastfetch_args.label"
+  description_key = "settings.fastfetch_args.description"
+  default = ""

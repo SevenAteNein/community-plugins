@@ -1,0 +1,29 @@
+{
+  "bar": {
+    "tooltip": "Systeminfo"
+  },
+  "panel": {
+    "title": "Dieser Rechner",
+    "subtitle": "Von fastfetch",
+    "refresh": "Neu einlesen",
+    "copy": "Als Text kopieren",
+    "loading": "Frage fastfetch…",
+    "missing": "fastfetch ist nicht installiert oder nicht in Noctalias PATH.",
+    "failed": "fastfetch ist mit einem Fehler beendet worden:",
+    "ready": ""
+  },
+  "settings": {
+    "icon_size": {
+      "label": "Symbolgröße",
+      "description": "Breite der Schneeflocke in der Leiste, in Pixeln."
+    },
+    "icon_path": {
+      "label": "Eigenes Symbol",
+      "description": "Ein Bild statt der weißen Schneeflocke. Leer lassen für die Schneeflocke."
+    },
+    "fastfetch_args": {
+      "label": "Weitere fastfetch-Argumente",
+      "description": "Kommen hinter `fastfetch --pipe --logo none`, z. B. `--config ~/meine.jsonc`. Leer lassen für die übliche fastfetch-Konfiguration."
+    }
+  }
+}

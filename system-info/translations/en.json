@@ -1,0 +1,29 @@
+{
+  "bar": {
+    "tooltip": "System info"
+  },
+  "panel": {
+    "title": "This computer",
+    "subtitle": "From fastfetch",
+    "refresh": "Read again",
+    "copy": "Copy as text",
+    "loading": "Asking fastfetch…",
+    "missing": "fastfetch isn't installed, or isn't on Noctalia's PATH.",
+    "failed": "fastfetch stopped with an error:",
+    "ready": ""
+  },
+  "settings": {
+    "icon_size": {
+      "label": "Icon size",
+      "description": "Width of the snowflake in the bar, in pixels."
+    },
+    "icon_path": {
+      "label": "Custom icon",
+      "description": "An image to show instead of the white snowflake. Leave empty for the snowflake."
+    },
+    "fastfetch_args": {
+      "label": "Extra fastfetch arguments",
+      "description": "Added after `fastfetch --pipe --logo none`, e.g. `--config ~/my.jsonc`. Leave empty to use your usual fastfetch config."
+    }
+  }
+}
