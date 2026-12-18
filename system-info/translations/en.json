@@ -15,7 +15,8 @@
     "tab_overview": "Overview",
     "tab_pulse": "Pulse",
     "show_ip": "Show IP addresses",
-    "hide_ip": "Hide IP addresses"
+    "hide_ip": "Hide IP addresses",
+    "open_settings": "Open Noctalia's settings"
   },
   "settings": {
     "icon_size": {

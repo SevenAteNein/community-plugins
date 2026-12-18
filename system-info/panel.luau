@@ -143,6 +143,11 @@ local function row(key: string, value: string)
   return ui.row({ key = key, gap = 16, align = address and "center" or "start" }, children)
 end
 
+local function openShellSettings()
+  noctalia.runAsync("noctalia msg settings-open", function(_result) end, 5000)
+  panel.close()
+end
+
 local function tabButton(id: string)
   return ui.button({
     text = noctalia.tr(`panel.tab_{id}`),
@@ -177,7 +182,10 @@ end
 
 render = function()
   local header = {
-    ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" }),
+    -- The snowflake opens Noctalia's settings (and closes this panel).
+    ui.column({ onClick = openShellSettings, tooltip = noctalia.tr("panel.open_settings") }, {
+      ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" }),
+    }),
     ui.column({ gap = 2, flexGrow = 1 }, {
       ui.label({ text = title ~= "" and title or noctalia.tr("panel.title"), fontSize = 16, fontWeight = "bold", color = "on_surface" }),
       ui.label({ text = noctalia.tr(tab == "pulse" and "panel.subtitle_pulse" or "panel.subtitle"), color = "on_surface_variant" }),

@@ -26,6 +26,7 @@ one shows them all until you press it again or close the panel.
 ## Usage
 
 - Add the **System Info** widget to a bar, then click the snowflake.
+- In the panel, the rainbow snowflake at the top opens Noctalia's settings.
 - Or open the panel from a keybind or a terminal:
 
 ```sh
@@ -58,6 +59,7 @@ lists the OS, hardware, disks and network interfaces.
   `/proc/cpuinfo`, `/proc/diskstats` and Noctalia's own system statistics,
   and, if `nvtop` is installed, run `nvtop -s` (at most about once a second,
   5 s timeout). They stop when the panel closes.
+- When you click the rainbow snowflake: `noctalia msg settings-open`.
 - Clipboard: only when you click **Copy as text**.
 
 ## Credits
