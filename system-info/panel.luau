@@ -130,14 +130,17 @@ local function eyeButton()
 end
 
 local function row(key: string, value: string)
+  local address = isAddress(key)
   local children = {
     ui.label({ text = key, width = 170, color = "primary", fontWeight = "medium", maxLines = 1 }),
-    ui.label({ text = shown(key, value), flexGrow = 1, color = "on_surface", maxLines = 4 }),
+    -- An address doesn't stretch, so the eye button sits right after it.
+    ui.label({ text = shown(key, value), flexGrow = address and 0 or 1, color = "on_surface", maxLines = 4 }),
   }
-  if isAddress(key) then
+  if address then
     table.insert(children, eyeButton())
+    table.insert(children, ui.spacer({ flexGrow = 1 }))
   end
-  return ui.row({ key = key, gap = 16, align = isAddress(key) and "center" or "start" }, children)
+  return ui.row({ key = key, gap = 16, align = address and "center" or "start" }, children)
 end
 
 local function tabButton(id: string)

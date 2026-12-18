@@ -278,7 +278,8 @@ local function buildInfoRow(item)
     ui.label({ text = item.label .. ":", fontSize = 11, color = "on_surface_variant", width = 90 }),
   }
   if item.secret then
-    table.insert(children, ui.label({ text = "IP: " .. (M.ipVisible and item.value or MASK), fontSize = 11, flexGrow = 1 }))
+    -- No stretching here, so the eye button sits right after the address.
+    table.insert(children, ui.label({ text = "IP: " .. (M.ipVisible and item.value or MASK), fontSize = 11 }))
     table.insert(children, ui.button({
       glyph = M.ipVisible and "eye-off" or "eye",
       variant = "ghost",
@@ -288,6 +289,7 @@ local function buildInfoRow(item)
         if M.onToggleIp then M.onToggleIp() end
       end,
     }))
+    table.insert(children, ui.spacer({ flexGrow = 1 }))
   else
     table.insert(children, ui.label({ text = item.value, fontSize = 11, flexGrow = 1 }))
   end
