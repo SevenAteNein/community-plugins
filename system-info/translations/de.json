@@ -10,7 +10,12 @@
     "loading": "Frage fastfetch…",
     "missing": "fastfetch ist nicht installiert oder nicht in Noctalias PATH.",
     "failed": "fastfetch ist mit einem Fehler beendet worden:",
-    "ready": ""
+    "ready": "",
+    "subtitle_pulse": "Live, jede Sekunde",
+    "tab_overview": "Übersicht",
+    "tab_pulse": "Puls",
+    "show_ip": "IP-Adressen anzeigen",
+    "hide_ip": "IP-Adressen verbergen"
   },
   "settings": {
     "icon_size": {
@@ -25,5 +30,8 @@
       "label": "Weitere fastfetch-Argumente",
       "description": "Kommen hinter `fastfetch --pipe --logo none`, z. B. `--config ~/meine.jsonc`. Leer lassen für die übliche fastfetch-Konfiguration."
     }
+  },
+  "pulse": {
+    "system_subtitle": "Systeminformationen"
   }
 }

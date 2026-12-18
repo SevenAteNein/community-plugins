@@ -10,7 +10,12 @@
     "loading": "Asking fastfetch…",
     "missing": "fastfetch isn't installed, or isn't on Noctalia's PATH.",
     "failed": "fastfetch stopped with an error:",
-    "ready": ""
+    "ready": "",
+    "subtitle_pulse": "Live, every second",
+    "tab_overview": "Overview",
+    "tab_pulse": "Pulse",
+    "show_ip": "Show IP addresses",
+    "hide_ip": "Hide IP addresses"
   },
   "settings": {
     "icon_size": {
@@ -25,5 +30,8 @@
       "label": "Extra fastfetch arguments",
       "description": "Added after `fastfetch --pipe --logo none`, e.g. `--config ~/my.jsonc`. Leave empty to use your usual fastfetch config."
     }
+  },
+  "pulse": {
+    "system_subtitle": "System information"
   }
 }

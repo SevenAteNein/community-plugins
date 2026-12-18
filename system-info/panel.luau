@@ -1,13 +1,22 @@
 --!nonstrict
--- System Info panel: runs fastfetch without its logo and lays each module out
--- as a label / value row. fastfetch reads the user's own config, so the rows
--- are whatever modules (and labels) that config lists, in its order.
+-- System Info panel, in two tabs:
+--   Overview  fastfetch's report, one label / value row per module.
+--   Pulse     live monitors with graphs (pulse.luau, from SystemPulse).
+-- IP addresses on both tabs show as asterisks until the eye button next to
+-- one is pressed; that shows (or hides) all of them, on both tabs, until
+-- the panel is closed.
+--
+-- Overview runs fastfetch without its logo. fastfetch reads the user's own
+-- config, so the rows are whatever modules (and labels) that config lists,
+-- in its order.
 --
 -- `fastfetch --pipe --logo none` prints, per line:
 --   user@host            the title module
 --   ---------            the separator module
 --   Key: Value           every other module
 -- plus blank or colour-only lines (break, colors), which are skipped.
+
+local pulse = require("./pulse.luau")
 
 local rows = {} -- { { key = string, value = string } }
 local title = ""
@@ -16,6 +25,21 @@ local errorText = ""
 local copied = false
 local running = false
 local showClose = true
+local tab = "overview" -- "overview" | "pulse"
+local ipVisible = false
+local MASK = "********"
+
+-- fastfetch's address modules: "Local IP", "Local IP (eno1)", "Public IP".
+local function isAddress(key: string): boolean
+  return string.find(key, "IP", 1, true) ~= nil
+end
+
+local function shown(key: string, value: string): string
+  if isAddress(key) and not ipVisible then
+    return MASK
+  end
+  return value
+end
 
 local function trim(s: string): string
   return noctalia.string.trim(s)
@@ -48,7 +72,7 @@ local function asText(): string
     table.insert(lines, title)
   end
   for _, row in rows do
-    table.insert(lines, `{row.key}: {row.value}`)
+    table.insert(lines, `{row.key}: {shown(row.key, row.value)}`)
   end
   return table.concat(lines, "\n")
 end
@@ -90,10 +114,61 @@ local function refresh()
   end, 20000)
 end
 
+local function toggleIp()
+  ipVisible = not ipVisible
+  render()
+end
+
+local function eyeButton()
+  return ui.button({
+    glyph = ipVisible and "eye-off" or "eye",
+    variant = "ghost",
+    controlSize = "sm",
+    tooltip = noctalia.tr(ipVisible and "panel.hide_ip" or "panel.show_ip"),
+    onClick = toggleIp,
+  })
+end
+
 local function row(key: string, value: string)
-  return ui.row({ gap = 16, align = "start" }, {
+  local children = {
     ui.label({ text = key, width = 170, color = "primary", fontWeight = "medium", maxLines = 1 }),
-    ui.label({ text = value, flexGrow = 1, color = "on_surface", maxLines = 4 }),
+    ui.label({ text = shown(key, value), flexGrow = 1, color = "on_surface", maxLines = 4 }),
+  }
+  if isAddress(key) then
+    table.insert(children, eyeButton())
+  end
+  return ui.row({ key = key, gap = 16, align = isAddress(key) and "center" or "start" }, children)
+end
+
+local function tabButton(id: string)
+  return ui.button({
+    text = noctalia.tr(`panel.tab_{id}`),
+    variant = tab == id and "primary" or "ghost",
+    selected = tab == id,
+    controlSize = "sm",
+    onClick = function()
+      if tab ~= id then
+        tab = id
+        render()
+      end
+    end,
+  })
+end
+
+local function overviewBody()
+  if status == "ready" then
+    local items = {}
+    for _, r in rows do
+      table.insert(items, row(r.key, r.value))
+    end
+    return ui.scroll({ flexGrow = 1, gap = 10 }, items)
+  end
+  local message = noctalia.tr(`panel.{status}`)
+  if status == "failed" and errorText ~= "" then
+    message = `{message}\n{errorText}`
+  end
+  return ui.column({ flexGrow = 1, align = "center", justify = "center" }, {
+    ui.label({ text = message, color = status == "loading" and "on_surface_variant" or "error", textAlign = "center" }),
   })
 end
 
@@ -102,30 +177,25 @@ render = function()
     ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" }),
     ui.column({ gap = 2, flexGrow = 1 }, {
       ui.label({ text = title ~= "" and title or noctalia.tr("panel.title"), fontSize = 16, fontWeight = "bold", color = "on_surface" }),
-      ui.label({ text = noctalia.tr("panel.subtitle"), color = "on_surface_variant" }),
+      ui.label({ text = noctalia.tr(tab == "pulse" and "panel.subtitle_pulse" or "panel.subtitle"), color = "on_surface_variant" }),
     }),
-    ui.button({ glyph = "refresh", tooltip = noctalia.tr("panel.refresh"), onClick = "onRefreshClicked" }),
-    ui.button({ glyph = copied and "check" or "copy", tooltip = noctalia.tr("panel.copy"), onClick = "onCopyClicked" }),
+    tabButton("overview"),
+    tabButton("pulse"),
   }
+  if tab == "overview" then
+    table.insert(header, ui.button({ glyph = "refresh", tooltip = noctalia.tr("panel.refresh"), onClick = "onRefreshClicked" }))
+    table.insert(header, ui.button({ glyph = copied and "check" or "copy", tooltip = noctalia.tr("panel.copy"), onClick = "onCopyClicked" }))
+  end
   if showClose then
     table.insert(header, ui.button({ glyph = "close", onClick = "onCloseClicked" }))
   end
 
   local body
-  if status == "ready" then
-    local items = {}
-    for _, r in rows do
-      table.insert(items, row(r.key, r.value))
-    end
-    body = ui.scroll({ flexGrow = 1, gap = 10 }, items)
+  if tab == "pulse" then
+    pulse.system.ipVisible = ipVisible
+    body = pulse.build()
   else
-    local message = noctalia.tr(`panel.{status}`)
-    if status == "failed" and errorText ~= "" then
-      message = `{message}\n{errorText}`
-    end
-    body = ui.column({ flexGrow = 1, align = "center", justify = "center" }, {
-      ui.label({ text = message, color = status == "loading" and "on_surface_variant" or "error", textAlign = "center" }),
-    })
+    body = overviewBody()
   end
 
   panel.render(ui.column({ flexGrow = 1, gap = 14 }, {
@@ -137,7 +207,27 @@ end
 
 function onOpen(_context)
   showClose = noctalia.getSetting("shell.show_close_buttons") ~= false
+  pulse.system.onToggleIp = toggleIp
+  pulse.attach(function() render() end)
+  pulse.tick()
+  panel.setWantsSecondTicks(true)
   refresh() -- the last result shows at once; fresh values replace it
+end
+
+-- The panel runtime stays alive when closed: stop the GPU sampling and
+-- hide the addresses again for the next open.
+function onClose()
+  pulse.detach()
+  ipVisible = false
+end
+
+-- Every second while open: the monitors take a sample (so their graphs are
+-- filled before the Pulse tab is first shown); only Pulse redraws.
+function update()
+  pulse.tick()
+  if tab == "pulse" then
+    render()
+  end
 end
 
 function onRefreshClicked()

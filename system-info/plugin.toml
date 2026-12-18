@@ -1,13 +1,13 @@
 id = "sevenatenein/system-info"
 name = "System Info"
-version = "1.0.0"
+version = "1.1.0"
 plugin_api = 43
 author = "SevenAteNein"
 license = "MIT"
 dependencies = ["fastfetch"]
 tags = ["bar", "panel", "system", "utility"]
 icon = "info-circle"
-description = "A snowflake in the bar that drops down everything fastfetch knows about the computer."
+description = "A snowflake in the bar that drops down everything fastfetch knows about the computer, and live CPU, memory, disk, network and GPU graphs."
 
 # The bar button: a white snowflake. Click it to open or close the panel.
 [[widget]]
@@ -30,12 +30,12 @@ entry = "bar.luau"
   description_key = "settings.icon_path.description"
   default = ""
 
-# The dropdown: fastfetch's modules as label / value rows, attached to the bar
-# next to the button that opened it.
+# The dropdown, attached to the bar next to the button that opened it. Two
+# tabs: fastfetch's modules as label / value rows, and live monitors (Pulse).
 [[panel]]
 id = "panel"
 entry = "panel.luau"
-width = 620
+width = 1080
 height = 760
 placement = "attached"
 position = "auto"

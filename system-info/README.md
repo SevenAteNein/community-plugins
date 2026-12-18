@@ -3,7 +3,12 @@
 A white Nix snowflake in the bar. Click it and a panel drops down with
 everything [fastfetch](https://github.com/fastfetch-cli/fastfetch) reports
 about the computer: OS, host, kernel, uptime, packages, displays, CPU, GPU,
-memory, disks and the rest, one row per module.
+memory, disks and the rest, one row per module. A second tab, **Pulse**,
+shows live CPU, memory, disk, network and GPU use with graphs, adapted from
+the SystemPulse plugin.
+
+IP addresses are hidden as `********` on both tabs. The eye button next to
+one shows them all until you press it again or close the panel.
 
 ## Plugin
 
@@ -15,6 +20,8 @@ memory, disks and the rest, one row per module.
 ## Requirements
 
 - `fastfetch` on the PATH Noctalia runs with.
+- Optional, for the Pulse tab's GPU details (use, temperature, clocks, fan,
+  power, VRAM): `nvtop`. Without it the GPU page shows less.
 
 ## Usage
 
@@ -25,9 +32,14 @@ memory, disks and the rest, one row per module.
 noctalia msg panel-toggle sevenatenein/system-info:panel
 ```
 
-The rows come from your own fastfetch config, so they are the modules it
+**Overview**: the rows come from your own fastfetch config, so they are the modules it
 lists, under its labels and in its order. **Read again** runs fastfetch anew;
-**Copy as text** puts the rows on the clipboard as `Key: Value` lines.
+**Copy as text** puts the rows on the clipboard as `Key: Value` lines, with
+the addresses still hidden unless you've shown them.
+
+**Pulse**: a column of cards on the left (a small graph, the device and its
+current value); click one to see its details on the right. The System card
+lists the OS, hardware, disks and network interfaces.
 
 ## Settings
 
@@ -42,9 +54,19 @@ lists, under its labels and in its order. **Read again** runs fastfetch anew;
 - Each time the panel opens, and on **Read again**:
   `fastfetch --pipe --logo none` (plus `fastfetch_args`, if set), through
   `/bin/sh`, with a 20 s timeout. Nothing else is run, written or sent.
+- While the panel is open, once a second: the Pulse monitors read
+  `/proc/cpuinfo`, `/proc/diskstats` and Noctalia's own system statistics,
+  and, if `nvtop` is installed, run `nvtop -s` (at most about once a second,
+  5 s timeout). They stop when the panel closes.
 - Clipboard: only when you click **Copy as text**.
 
 ## Credits
+
+The Pulse tab and everything in `monitors/` come from
+[SystemPulse](https://github.com/noctalia-dev/community-plugins/tree/main/systempulse)
+by arrifat346afs and contributors (MIT, see `NOTICE`); here they live in a
+tab of this panel, and the interface addresses are hidden behind the eye
+button.
 
 The snowflake is the NixOS logo shape (by Tim Cuthbertson, CC BY 4.0),
 drawn in white for the bar and in rainbow colours in the panel header.
