@@ -43,8 +43,13 @@ current value); click one to see its details on the right. With two GPUs
 (nvtop lists both) they get their own cards, **GPU (integrated)** and **GPU
 (discrete)**. **Power draw** adds up the CPU package (RAPL) and each GPU's
 draw as nvtop reports it: what those sensors see, not the whole machine at
-the wall. Most distributions let only root read RAPL's energy counter; the
-CPU is then left out of the sum and the card says so. The System card lists
+the wall. Most distributions let only root read RAPL's energy counter
+(CVE-2020-8694, "PLATYPUS"); the CPU is then left out of the sum and the card
+says so. Rather than opening up the counter, a root service can write the
+CPU's watts, averaged over a second, to `/run/rapl-watts/package` (a number
+such as `54.3`, readable by everyone); the card reads that first. A NixOS
+example is in [computah's hardware.nix](https://codeberg.org/SevenAteNein/config.nix-and-friends/src/branch/main/modules/hardware.nix)
+(`systemd.services.rapl-watts`). The System card lists
 the OS, hardware, disks and network interfaces.
 
 Hovering the rainbow snowflake in the header makes it glow; clicking it
@@ -64,8 +69,8 @@ opens Noctalia's settings.
   `fastfetch --pipe --logo none` (plus `fastfetch_args`, if set), through
   `/bin/sh`, with a 20 s timeout. Nothing else is run, written or sent.
 - While the panel is open, once a second: the Pulse monitors read
-  `/proc/cpuinfo`, `/proc/diskstats`, the CPU's RAPL energy counter under
-  `/sys/class/powercap` and Noctalia's own system statistics,
+  `/proc/cpuinfo`, `/proc/diskstats`, `/run/rapl-watts/package` or else the
+  CPU's RAPL energy counter under `/sys/class/powercap`, and Noctalia's own system statistics,
   and, if `nvtop` is installed, run `nvtop -s` (at most about once a second,
   5 s timeout). They stop when the panel closes.
 - When you click the rainbow snowflake: `noctalia msg settings-open`.

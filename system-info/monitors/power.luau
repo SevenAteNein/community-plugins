@@ -4,16 +4,21 @@
 -- The sum is what these sensors see, not the whole machine at the wall:
 -- drives, fans, RAM and the power supply's own losses are not in it.
 --
--- RAPL's energy counter is readable by root only on most distributions
--- (CVE-2020-8694); without access the CPU row shows "—" and a hint.
+-- The CPU's watts come from /run/rapl-watts/package if a system service
+-- writes them there (watts averaged over a second, e.g. "54.3"); otherwise
+-- from RAPL's energy counter directly. That counter is readable by root only
+-- on most distributions (CVE-2020-8694, "PLATYPUS": read many times a second
+-- it leaks something of what the CPU computes elsewhere); without either
+-- source the CPU row shows "—" and a hint.
 
 local MAX_SAMPLES = 60
 local NVTOP_MAX_AGE_MS = 5000
 local POWERCAP = "/sys/class/powercap"
+local AVERAGED = "/run/rapl-watts/package"
 
 local history = {}
 local cpuWatts = nil
-local cpuState = "searching" -- "searching" | "ok" | "no_access" | "none"
+local cpuState = "searching" -- "searching" | "averaged" | "ok" | "no_access" | "none"
 local raplPath = nil
 local raplRange = nil
 local lastEnergy = nil
@@ -57,6 +62,18 @@ local function findRapl()
 end
 
 local function sampleCpu()
+  -- A service's one-second average wins, and is looked for on every tick,
+  -- so the card picks it up as soon as the service starts.
+  local averaged = readNumber(AVERAGED)
+  if averaged ~= nil then
+    cpuWatts = averaged
+    cpuState = "averaged"
+    return
+  end
+  if cpuState == "averaged" then
+    cpuState = "searching" -- the service stopped: try the counter itself
+    lastEnergy = nil
+  end
   if cpuState == "searching" then findRapl() end
   if cpuState ~= "ok" then
     cpuWatts = nil

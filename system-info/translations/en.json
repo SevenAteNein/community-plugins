@@ -44,7 +44,7 @@
     "power_peak": "Peak",
     "power_graph": "Power draw over 1 minute",
     "statistics": "Statistics",
-    "power_cpu_no_access": "The CPU's energy counter (RAPL) is readable by root only, so the CPU is left out of the total.",
+    "power_cpu_no_access": "The CPU's energy counter (RAPL) is readable by root only, so the CPU is left out of the total. A system service can share its one-second average in /run/rapl-watts/package (watts, e.g. 54.3); see the README.",
     "power_cpu_none": "This system has no RAPL energy counter, so the CPU is left out of the total."
   }
 }

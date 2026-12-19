@@ -44,7 +44,7 @@
     "power_peak": "Spitze",
     "power_graph": "Leistungsaufnahme über 1 Minute",
     "statistics": "Statistik",
-    "power_cpu_no_access": "Den Energiezähler der CPU (RAPL) darf nur root lesen; die CPU fehlt daher in der Summe.",
+    "power_cpu_no_access": "Den Energiezähler der CPU (RAPL) darf nur root lesen; die CPU fehlt daher in der Summe. Ein Systemdienst kann seinen Sekundenmittelwert in /run/rapl-watts/package teilen (Watt, z. B. 54.3); siehe README.",
     "power_cpu_none": "Dieses System hat keinen RAPL-Energiezähler; die CPU fehlt daher in der Summe."
   }
 }
