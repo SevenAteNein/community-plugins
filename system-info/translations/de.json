@@ -33,7 +33,6 @@
     }
   },
   "pulse": {
-    "system_subtitle": "Systeminformationen",
     "gpu": "GPU",
     "gpu_integrated": "GPU (integriert)",
     "gpu_discrete": "GPU (selbstständig)",

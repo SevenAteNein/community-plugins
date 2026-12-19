@@ -49,10 +49,10 @@ says so. Rather than opening up the counter, a root service can write the
 CPU's watts, averaged over a second, to `/run/rapl-watts/package` (a number
 such as `54.3`, readable by everyone); the card reads that first. A NixOS
 example is in [computah's hardware.nix](https://codeberg.org/SevenAteNein/config.nix-and-friends/src/branch/main/modules/hardware.nix)
-(`systemd.services.rapl-watts`). The System card lists
-the OS, hardware, disks and network interfaces.
+(`systemd.services.rapl-watts`). (The OS, hardware, disks and network
+interfaces are on the Overview tab, so Pulse has no System card.)
 
-Hovering the rainbow snowflake in the header makes it glow; clicking it
+Hovering the rainbow snowflake in the header fades in a glow; clicking it
 opens Noctalia's settings.
 
 ## Settings

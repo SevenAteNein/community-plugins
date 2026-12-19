@@ -150,16 +150,33 @@ end
 
 -- The snowflake glows while the pointer is on it: three nested rings, each
 -- a little more opaque towards the middle, in the theme's primary colour.
--- Their padding stays when the glow is off, so nothing shifts on hover.
--- (A blurred glow would need the compositing props of plugin API 52.)
-local logoHovered = false
+-- The glow fades in and out over GLOW_FADE_MS, driven by the panel's frame
+-- ticks, which run only while it fades. The rings' padding stays when the
+-- glow is off, so nothing shifts on hover. (A blurred glow would need the
+-- compositing props of plugin API 52.)
+local GLOW_FADE_MS = 180
+local logoGlow = 0 -- 0 (off) .. 1 (full)
+local logoGlowTarget = 0
 
 local function onLogoHover(state)
-  local hovered = state == "true"
-  if hovered ~= logoHovered then
-    logoHovered = hovered
-    render()
+  local target = state == "true" and 1 or 0
+  if target ~= logoGlowTarget then
+    logoGlowTarget = target
+    panel.setNeedsFrameTick(true)
   end
+end
+
+function onFrameTick(deltaMs)
+  local step = (tonumber(deltaMs) or 16) / GLOW_FADE_MS
+  if logoGlow < logoGlowTarget then
+    logoGlow = math.min(logoGlowTarget, logoGlow + step)
+  else
+    logoGlow = math.max(logoGlowTarget, logoGlow - step)
+  end
+  if logoGlow == logoGlowTarget then
+    panel.setNeedsFrameTick(false)
+  end
+  render()
 end
 
 local function logoButton()
@@ -167,7 +184,7 @@ local function logoButton()
     return ui.column({
       padding = 3,
       radius = radius,
-      fill = logoHovered and `primary/{alpha}` or nil,
+      fill = logoGlow > 0 and string.format("primary/%.3f", alpha * logoGlow) or nil,
     }, { child })
   end
   local image = ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" })
@@ -233,7 +250,6 @@ render = function()
 
   local body
   if tab == "pulse" then
-    pulse.system.ipVisible = ipVisible
     body = pulse.build()
   else
     body = overviewBody()
@@ -248,7 +264,6 @@ end
 
 function onOpen(_context)
   showClose = noctalia.getSetting("shell.show_close_buttons") ~= false
-  pulse.system.onToggleIp = toggleIp
   pulse.attach(function() render() end)
   pulse.tick()
   panel.setWantsSecondTicks(true)
@@ -260,6 +275,8 @@ end
 function onClose()
   pulse.detach()
   ipVisible = false
+  logoGlow, logoGlowTarget = 0, 0
+  panel.setNeedsFrameTick(false)
 end
 
 -- Every second while open: the monitors take a sample (so their graphs are
