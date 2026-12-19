@@ -33,6 +33,18 @@
     }
   },
   "pulse": {
-    "system_subtitle": "Systeminformationen"
+    "system_subtitle": "Systeminformationen",
+    "gpu": "GPU",
+    "gpu_integrated": "GPU (integriert)",
+    "gpu_discrete": "GPU (selbstständig)",
+    "power": "Leistungsaufnahme",
+    "power_subtitle": "CPU und GPUs",
+    "power_total": "Gesamt",
+    "power_cpu": "CPU (Paket)",
+    "power_peak": "Spitze",
+    "power_graph": "Leistungsaufnahme über 1 Minute",
+    "statistics": "Statistik",
+    "power_cpu_no_access": "Den Energiezähler der CPU (RAPL) darf nur root lesen; die CPU fehlt daher in der Summe.",
+    "power_cpu_none": "Dieses System hat keinen RAPL-Energiezähler; die CPU fehlt daher in der Summe."
   }
 }

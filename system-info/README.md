@@ -4,8 +4,8 @@ A white Nix snowflake in the bar. Click it and a panel drops down with
 everything [fastfetch](https://github.com/fastfetch-cli/fastfetch) reports
 about the computer: OS, host, kernel, uptime, packages, displays, CPU, GPU,
 memory, disks and the rest, one row per module. A second tab, **Pulse**,
-shows live CPU, memory, disk, network and GPU use with graphs, adapted from
-the SystemPulse plugin.
+shows live CPU, memory, disk, network and GPU use and the power draw with
+graphs, adapted from the SystemPulse plugin.
 
 IP addresses are hidden as `********` on both tabs. The eye button next to
 one shows them all until you press it again or close the panel.
@@ -39,8 +39,16 @@ lists, under its labels and in its order. **Read again** runs fastfetch anew;
 the addresses still hidden unless you've shown them.
 
 **Pulse**: a column of cards on the left (a small graph, the device and its
-current value); click one to see its details on the right. The System card
-lists the OS, hardware, disks and network interfaces.
+current value); click one to see its details on the right. With two GPUs
+(nvtop lists both) they get their own cards, **GPU (integrated)** and **GPU
+(discrete)**. **Power draw** adds up the CPU package (RAPL) and each GPU's
+draw as nvtop reports it: what those sensors see, not the whole machine at
+the wall. Most distributions let only root read RAPL's energy counter; the
+CPU is then left out of the sum and the card says so. The System card lists
+the OS, hardware, disks and network interfaces.
+
+Hovering the rainbow snowflake in the header makes it glow; clicking it
+opens Noctalia's settings.
 
 ## Settings
 
@@ -56,7 +64,8 @@ lists the OS, hardware, disks and network interfaces.
   `fastfetch --pipe --logo none` (plus `fastfetch_args`, if set), through
   `/bin/sh`, with a 20 s timeout. Nothing else is run, written or sent.
 - While the panel is open, once a second: the Pulse monitors read
-  `/proc/cpuinfo`, `/proc/diskstats` and Noctalia's own system statistics,
+  `/proc/cpuinfo`, `/proc/diskstats`, the CPU's RAPL energy counter under
+  `/sys/class/powercap` and Noctalia's own system statistics,
   and, if `nvtop` is installed, run `nvtop -s` (at most about once a second,
   5 s timeout). They stop when the panel closes.
 - When you click the rainbow snowflake: `noctalia msg settings-open`.
@@ -64,7 +73,7 @@ lists the OS, hardware, disks and network interfaces.
 
 ## Credits
 
-The Pulse tab and everything in `monitors/` come from
+The Pulse tab and everything in `monitors/` except `power.luau` come from
 [SystemPulse](https://github.com/noctalia-dev/community-plugins/tree/main/systempulse)
 by arrifat346afs and contributors (MIT, see `NOTICE`); here they live in a
 tab of this panel, and the interface addresses are hidden behind the eye

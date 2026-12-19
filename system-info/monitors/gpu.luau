@@ -1,6 +1,7 @@
 --!nonstrict
 -- GPU 0 monitor detail view using nvtop for direct GPU data. On dual-GPU
--- systems this is the integrated GPU; single-GPU systems use this file as-is.
+-- systems this is the integrated GPU ("GPU (integrated)"), gpu1.luau the
+-- discrete one; single-GPU systems use this file as-is ("GPU").
 
 local MAX_SAMPLES = 60
 
@@ -86,8 +87,12 @@ end
 -- latest sample is used until it is NVTOP_MAX_AGE_MS old, then systemStats.
 local NVTOP_INTERVAL_MS = 900
 local NVTOP_MAX_AGE_MS = 5000
-local latestNvtop = nil -- { gpu = first nvtop entry, atMs = sample time }
+-- { gpus = every nvtop entry, integrated first, atMs = sample time }; gpu1.luau
+-- and power.luau read the same sample with noctalia.state.get.
+local latestNvtop = nil
 noctalia.state.watch("gpu_nvtop", function(sample)
+  -- A sample from before 1.3.0 (one GPU, no list) is skipped.
+  if type(sample) ~= "table" or type(sample.gpus) ~= "table" then return end
   latestNvtop = sample
 end)
 
@@ -104,10 +109,19 @@ local function gpuOrderScore(name)
   return 1
 end
 
+-- Equal names scores (two plain "AMD Radeon" names, say) fall back to video
+-- memory: an iGPU has a small carve-out, a discrete GPU its own GiBs.
 local function sortGpusIntegratedFirst(data)
   table.sort(data, function(a, b)
-    return gpuOrderScore(a.device_name) < gpuOrderScore(b.device_name)
+    local sa, sb = gpuOrderScore(a.device_name), gpuOrderScore(b.device_name)
+    if sa ~= sb then return sa < sb end
+    return (tonumber(a.mem_total) or 0) < (tonumber(b.mem_total) or 0)
   end)
+end
+
+-- How many GPUs the latest nvtop sample listed (0 before the first one).
+function M.gpuCount()
+  return latestNvtop ~= nil and #latestNvtop.gpus or 0
 end
 
 local function onNvtopResult(result)
@@ -119,7 +133,7 @@ local function onNvtopResult(result)
   sortGpusIntegratedFirst(data)
   -- atMs also makes every sample a change, so watchers fire even when
   -- nvtop's output repeats.
-  latestNvtop = { gpu = data[1], atMs = noctalia.nowMs() }
+  latestNvtop = { gpus = data, atMs = noctalia.nowMs() }
   noctalia.state.set("gpu_nvtop", latestNvtop)
 end
 
@@ -137,7 +151,7 @@ function M.tick()
   end
 
   if latestNvtop ~= nil and now - latestNvtop.atMs < NVTOP_MAX_AGE_MS then
-    local gpu = latestNvtop.gpu
+    local gpu = latestNvtop.gpus[1]
     deviceName = gpu.device_name or deviceName
     usagePercent = parsePercent(gpu.gpu_util) or 0
     tempC = parsePercent(gpu.temp)

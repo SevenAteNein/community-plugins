@@ -1,6 +1,6 @@
 --!nonstrict
--- The Pulse tab: live CPU, memory, disk, network and GPU monitors with
--- graphs, plus a System page. A sidebar of device cards (sparkline, name,
+-- The Pulse tab: live CPU, memory, disk, network, GPU and power monitors
+-- with graphs, plus a System page. A sidebar of device cards (sparkline, name,
 -- current value) picks the device whose detail view fills the rest.
 --
 -- Adapted from SystemPulse's panel (arrifat346afs/systempulse, MIT, see
@@ -13,6 +13,7 @@ local disk = require("./monitors/disk.luau")
 local network = require("./monitors/network.luau")
 local gpu = require("./monitors/gpu.luau")
 local gpu1 = require("./monitors/gpu1.luau")
+local power = require("./monitors/power.luau") -- this plugin's own, not SystemPulse's
 local system = require("./monitors/system.luau")
 
 local monitors = {
@@ -22,6 +23,7 @@ local monitors = {
   network = network,
   gpu = gpu,
   gpu1 = gpu1,
+  power = power,
   system = system,
 }
 
@@ -33,6 +35,7 @@ local deviceColors = {
   network = "error",
   gpu = "secondary",
   gpu1 = "secondary",
+  power = "error",
   system = "on_surface_variant",
 }
 
@@ -110,18 +113,20 @@ local function sidebarItem(id, label, subtitle, value, module)
 end
 
 local function buildSidebar()
-  -- Two GPUs get "GPU 0" and "GPU 1" cards; one GPU keeps a plain "GPU".
+  -- Two GPUs get "GPU (integrated)" and "GPU (discrete)" cards (nvtop's
+  -- list, integrated first); one GPU keeps a plain "GPU".
   local dualGpu = call(gpu1, "hasSecondGpu", false)
   local items = {
     sidebarItem("cpu", "CPU", call(cpu, "getSubtitle", ""), call(cpu, "getValue", "—"), cpu),
     sidebarItem("ram", "Memory", call(ram, "getSubtitle", ""), call(ram, "getValue", "—"), ram),
     sidebarItem("disk", "Disk", call(disk, "getSubtitle", ""), call(disk, "getValue", "—"), disk),
     sidebarItem("network", "Network", call(network, "getSubtitle", ""), call(network, "getValue", "—"), network),
-    sidebarItem("gpu", dualGpu and "GPU 0" or "GPU", call(gpu, "getSubtitle", ""), call(gpu, "getValue", "—"), gpu),
+    sidebarItem("gpu", noctalia.tr(dualGpu and "pulse.gpu_integrated" or "pulse.gpu"), call(gpu, "getSubtitle", ""), call(gpu, "getValue", "—"), gpu),
   }
   if dualGpu then
-    table.insert(items, sidebarItem("gpu1", "GPU 1", call(gpu1, "getSubtitle", ""), call(gpu1, "getValue", "—"), gpu1))
+    table.insert(items, sidebarItem("gpu1", noctalia.tr("pulse.gpu_discrete"), call(gpu1, "getSubtitle", ""), call(gpu1, "getValue", "—"), gpu1))
   end
+  table.insert(items, sidebarItem("power", noctalia.tr("pulse.power"), call(power, "getSubtitle", ""), call(power, "getValue", "—"), power))
   table.insert(items, sidebarItem("system", "System", noctalia.tr("pulse.system_subtitle"), "", system))
 
   return ui.column({ width = 180, gap = 6, fill = "surface_container/0.4", radius = 10, padding = 5 }, items)

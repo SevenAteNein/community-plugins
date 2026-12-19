@@ -1,7 +1,8 @@
 --!nonstrict
--- Second GPU monitor detail view (GPU 1, the dedicated GPU) using nvtop.
+-- Second GPU monitor detail view (GPU 1, the discrete GPU) using nvtop.
 -- Only shown when nvtop reports more than one GPU; the single-GPU case is
--- handled by gpu.luau.
+-- handled by gpu.luau. gpu.luau runs nvtop and shares every GPU it lists,
+-- integrated first, as the "gpu_nvtop" state; this file reads the second.
 
 local MAX_SAMPLES = 60
 
@@ -81,45 +82,20 @@ local function parseBytes(s)
   return tonumber(s)
 end
 
--- Orders GPUs so the integrated GPU comes first (GPU 0 = iGPU, GPU 1 = dGPU).
--- iGPU signals are checked first because some iGPUs are branded "Arc Graphics".
-local function gpuOrderScore(name)
-  local n = string.lower(name or "")
-  if n:find("graphics") or n:find("uhd") or n:find("iris") then return 0 end
-  if n:find("rtx") or n:find("gtx") or n:find("geforce") or n:find("rx")
-    or n:find("arc") or n:find("quadro") or n:find("tesla")
-    or n:find("firepro") or n:find("radeon pro") then
-    return 2
-  end
-  return 1
-end
-
-local function sortGpusIntegratedFirst(data)
-  table.sort(data, function(a, b)
-    return gpuOrderScore(a.device_name) < gpuOrderScore(b.device_name)
-  end)
-end
-
-local pendingNvtop = nil
-
-local function onNvtopResult(result)
-  if result == nil or result.exitCode ~= 0 then return end
-  local stdout = result.stdout
-  if stdout == nil or stdout == "" then return end
-  local ok, data = pcall(noctalia.json.decode, stdout)
-  if not ok or type(data) ~= "table" or data[2] == nil then return end
-  sortGpusIntegratedFirst(data)
-  pendingNvtop = data[2]
-end
+local NVTOP_MAX_AGE_MS = 5000
 
 function M.tick()
   if not hasNvtop then return end
-  -- TEMP TEST: inject fake data instead of calling nvtop (remove after testing)
-  -- pendingNvtop = FAKE_GPU
+  -- TEMP TEST: inject fake data instead of reading nvtop's sample
+  -- local sample = { gpus = { {}, FAKE_GPU }, atMs = noctalia.nowMs() }
+  local sample = noctalia.state.get("gpu_nvtop")
+  local gpu = nil
+  if type(sample) == "table" and type(sample.gpus) == "table"
+    and noctalia.nowMs() - (sample.atMs or 0) < NVTOP_MAX_AGE_MS then
+    gpu = sample.gpus[2]
+  end
 
-  if pendingNvtop ~= nil then
-    local gpu = pendingNvtop
-    pendingNvtop = nil
+  if gpu ~= nil then
     deviceName = gpu.device_name or deviceName
     usagePercent = parsePercent(gpu.gpu_util) or 0
     tempC = parsePercent(gpu.temp)

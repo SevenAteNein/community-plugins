@@ -148,6 +148,38 @@ local function openShellSettings()
   panel.close()
 end
 
+-- The snowflake glows while the pointer is on it: three nested rings, each
+-- a little more opaque towards the middle, in the theme's primary colour.
+-- Their padding stays when the glow is off, so nothing shifts on hover.
+-- (A blurred glow would need the compositing props of plugin API 52.)
+local logoHovered = false
+
+local function onLogoHover(state)
+  local hovered = state == "true"
+  if hovered ~= logoHovered then
+    logoHovered = hovered
+    render()
+  end
+end
+
+local function logoButton()
+  local function ring(alpha, radius, child)
+    return ui.column({
+      padding = 3,
+      radius = radius,
+      fill = logoHovered and `primary/{alpha}` or nil,
+    }, { child })
+  end
+  local image = ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" })
+  return ui.column({
+    onClick = openShellSettings,
+    onHover = onLogoHover,
+    tooltip = noctalia.tr("panel.open_settings"),
+  }, {
+    ring(0.07, 30, ring(0.11, 26, ring(0.16, 22, image))),
+  })
+end
+
 local function tabButton(id: string)
   return ui.button({
     text = noctalia.tr(`panel.tab_{id}`),
@@ -183,9 +215,7 @@ end
 render = function()
   local header = {
     -- The snowflake opens Noctalia's settings (and closes this panel).
-    ui.column({ onClick = openShellSettings, tooltip = noctalia.tr("panel.open_settings") }, {
-      ui.image({ path = "assets/snowflake-rainbow.svg", width = 40, height = 35, fit = "contain" }),
-    }),
+    logoButton(),
     ui.column({ gap = 2, flexGrow = 1 }, {
       ui.label({ text = title ~= "" and title or noctalia.tr("panel.title"), fontSize = 16, fontWeight = "bold", color = "on_surface" }),
       ui.label({ text = noctalia.tr(tab == "pulse" and "panel.subtitle_pulse" or "panel.subtitle"), color = "on_surface_variant" }),
