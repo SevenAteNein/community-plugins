@@ -1,6 +1,6 @@
 # System Info
 
-A white Nix snowflake in the bar. Click it and a panel drops down with
+A Nix snowflake in the bar, in the colour of the palette's text. Click it and a panel drops down with
 everything [fastfetch](https://github.com/fastfetch-cli/fastfetch) reports
 about the computer: OS, host, kernel, uptime, packages, displays, CPU, GPU,
 memory, disks and the rest, one row per module. A second tab, **Pulse**,
@@ -85,4 +85,7 @@ tab of this panel, and the interface addresses are hidden behind the eye
 button.
 
 The snowflake is the NixOS logo shape (by Tim Cuthbertson, CC BY 4.0),
-drawn in white for the bar and in rainbow colours in the panel header.
+drawn in one colour for the bar and in rainbow colours in the panel header.
+For the bar, a copy in the palette's `on_surface` colour is written to the
+plugin's data folder, one small file per colour; it changes within a second
+of the palette.

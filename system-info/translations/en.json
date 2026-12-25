@@ -25,7 +25,7 @@
     },
     "icon_path": {
       "label": "Custom icon",
-      "description": "An image to show instead of the white snowflake. Leave empty for the snowflake."
+      "description": "An image to show instead of the snowflake. Leave empty for the snowflake."
     },
     "fastfetch_args": {
       "label": "Extra fastfetch arguments",

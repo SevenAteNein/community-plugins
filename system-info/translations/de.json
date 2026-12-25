@@ -25,7 +25,7 @@
     },
     "icon_path": {
       "label": "Eigenes Symbol",
-      "description": "Ein Bild statt der weißen Schneeflocke. Leer lassen für die Schneeflocke."
+      "description": "Ein Bild statt der Schneeflocke. Leer lassen für die Schneeflocke."
     },
     "fastfetch_args": {
       "label": "Weitere fastfetch-Argumente",
