@@ -1,7 +1,8 @@
 --!nonstrict
--- System Info panel, in two tabs:
+-- System Info panel, in three tabs:
 --   Overview  fastfetch's report, one label / value row per module.
 --   Pulse     live monitors with graphs (pulse.luau, from SystemPulse).
+--   Load      a heatmap of CPU threads and GPU engines (load.luau).
 -- IP addresses on both tabs show as asterisks until the eye button next to
 -- one is pressed; that shows (or hides) all of them, on both tabs, until
 -- the panel is closed.
@@ -17,6 +18,7 @@
 -- plus blank or colour-only lines (break, colors), which are skipped.
 
 local pulse = require("./pulse.luau")
+local load = require("./load.luau")
 
 local rows = {} -- { { key = string, value = string } }
 local title = ""
@@ -25,7 +27,7 @@ local errorText = ""
 local copied = false
 local running = false
 local showClose = true
-local tab = "overview" -- "overview" | "pulse"
+local tab = "overview" -- "overview" | "pulse" | "load"
 local ipVisible = false
 local MASK = "********"
 
@@ -206,6 +208,7 @@ local function tabButton(id: string)
     onClick = function()
       if tab ~= id then
         tab = id
+        load.setActive(id == "load")
         render()
       end
     end,
@@ -235,10 +238,11 @@ render = function()
     logoButton(),
     ui.column({ gap = 2, flexGrow = 1 }, {
       ui.label({ text = title ~= "" and title or noctalia.tr("panel.title"), fontSize = 16, fontWeight = "bold", color = "on_surface" }),
-      ui.label({ text = noctalia.tr(tab == "pulse" and "panel.subtitle_pulse" or "panel.subtitle"), color = "on_surface_variant" }),
+      ui.label({ text = noctalia.tr(tab == "overview" and "panel.subtitle" or "panel.subtitle_pulse"), color = "on_surface_variant" }),
     }),
     tabButton("overview"),
     tabButton("pulse"),
+    tabButton("load"),
   }
   if tab == "overview" then
     table.insert(header, ui.button({ glyph = "refresh", tooltip = noctalia.tr("panel.refresh"), onClick = "onRefreshClicked" }))
@@ -251,6 +255,8 @@ render = function()
   local body
   if tab == "pulse" then
     body = pulse.build()
+  elseif tab == "load" then
+    body = load.build()
   else
     body = overviewBody()
   end
@@ -265,6 +271,8 @@ end
 function onOpen(_context)
   showClose = noctalia.getSetting("shell.show_close_buttons") ~= false
   pulse.attach(function() render() end)
+  load.attach(function() render() end)
+  load.setActive(tab == "load")
   pulse.tick()
   panel.setWantsSecondTicks(true)
   refresh() -- the last result shows at once; fresh values replace it
@@ -274,17 +282,21 @@ end
 -- hide the addresses again for the next open.
 function onClose()
   pulse.detach()
+  load.setActive(false)
   ipVisible = false
   logoGlow, logoGlowTarget = 0, 0
   panel.setNeedsFrameTick(false)
 end
 
 -- Every second while open: the monitors take a sample (so their graphs are
--- filled before the Pulse tab is first shown); only Pulse redraws.
+-- filled before the Pulse tab is first shown); only Pulse redraws
+-- here. Load measures only while it shows.
 function update()
   pulse.tick()
   if tab == "pulse" then
     render()
+  elseif tab == "load" then
+    load.tick() -- redraws by itself, once its sample is in
   end
 end
 

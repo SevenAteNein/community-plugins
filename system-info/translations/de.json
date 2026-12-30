@@ -16,7 +16,8 @@
     "tab_pulse": "Puls",
     "show_ip": "IP-Adressen anzeigen",
     "hide_ip": "IP-Adressen verbergen",
-    "open_settings": "Noctalia-Einstellungen öffnen"
+    "open_settings": "Noctalia-Einstellungen öffnen",
+    "tab_load": "Last"
   },
   "settings": {
     "icon_size": {
@@ -45,5 +46,28 @@
     "statistics": "Statistik",
     "power_cpu_no_access": "Den Energiezähler der CPU (RAPL) darf nur root lesen; die CPU fehlt daher in der Summe. Ein Systemdienst kann seinen Sekundenmittelwert in /run/rapl-watts/package teilen (Watt, z. B. 54.3); siehe README.",
     "power_cpu_none": "Dieses System hat keinen RAPL-Energiezähler; die CPU fehlt daher in der Summe."
+  },
+  "load": {
+    "cpu": "Prozessor",
+    "core": "Kern {n}",
+    "thread": "Thread {n}",
+    "engine_gfx": "Grafik",
+    "engine_compute": "Compute",
+    "engine_copy": "Kopieren",
+    "engine_video": "Video",
+    "units": "Belegte Recheneinheiten (ROCm): {used} von {total}",
+    "compute_units": "Recheneinheiten",
+    "unit_count": "{n} Einheiten",
+    "on_thread": "Auf CPU-Thread {n}",
+    "busiest": "Größte Verbraucher",
+    "unassigned": "Kurzlebige Aufgaben und das System",
+    "idle": "Gerade nichts",
+    "more": "und {n} weitere",
+    "measuring": "Wird gemessen …",
+    "failed": "Die Last ließ sich nicht messen.",
+    "hint_point": "Anteil am ganzen Prozessor. Zeige auf ein Feld, um zu sehen, was es auslastet.",
+    "hint_cpu": "Arbeit zählt für den Thread, auf dem sie zuletzt lief.",
+    "hint_gpu": "Anteil an der Zeit dieser Einheit. Programme anderer Benutzer fehlen.",
+    "hint_units": "Nur ROCm-Programme melden das. Der Treiber sagt, wie viele Einheiten belegt sind, nicht welche."
   }
 }

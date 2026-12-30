@@ -16,7 +16,8 @@
     "tab_pulse": "Pulse",
     "show_ip": "Show IP addresses",
     "hide_ip": "Hide IP addresses",
-    "open_settings": "Open Noctalia's settings"
+    "open_settings": "Open Noctalia's settings",
+    "tab_load": "Load"
   },
   "settings": {
     "icon_size": {
@@ -45,5 +46,28 @@
     "statistics": "Statistics",
     "power_cpu_no_access": "The CPU's energy counter (RAPL) is readable by root only, so the CPU is left out of the total. A system service can share its one-second average in /run/rapl-watts/package (watts, e.g. 54.3); see the README.",
     "power_cpu_none": "This system has no RAPL energy counter, so the CPU is left out of the total."
+  },
+  "load": {
+    "cpu": "Processor",
+    "core": "Core {n}",
+    "thread": "Thread {n}",
+    "engine_gfx": "Graphics",
+    "engine_compute": "Compute",
+    "engine_copy": "Copy",
+    "engine_video": "Video",
+    "units": "Compute units in use (ROCm): {used} of {total}",
+    "compute_units": "Compute units",
+    "unit_count": "{n} units",
+    "on_thread": "On CPU thread {n}",
+    "busiest": "Busiest processes",
+    "unassigned": "Short-lived tasks and the system",
+    "idle": "Nothing right now",
+    "more": "and {n} more",
+    "measuring": "Measuring…",
+    "failed": "The load could not be measured.",
+    "hint_point": "Share of the whole processor. Point at a tile to see what loads it.",
+    "hint_cpu": "Work counts for the thread it was last seen on.",
+    "hint_gpu": "Share of the engine's time. Other users' programs don't appear.",
+    "hint_units": "Only ROCm programs report these. The driver says how many units are in use, not which."
   }
 }

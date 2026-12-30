@@ -6,6 +6,7 @@ about the computer: OS, host, kernel, uptime, packages, displays, CPU, GPU,
 memory, disks and the rest, one row per module. A second tab, **Pulse**,
 shows live CPU, memory, disk, network and GPU use and the power draw with
 graphs, adapted from the SystemPulse plugin.
+A third, **Load**, is a heatmap of what the CPU and the GPUs are busy with.
 
 IP addresses are hidden as `********` on both tabs. The eye button next to
 one shows them all until you press it again or close the panel.
@@ -22,6 +23,10 @@ one shows them all until you press it again or close the panel.
 - `fastfetch` on the PATH Noctalia runs with.
 - Optional, for the Pulse tab's GPU details (use, temperature, clocks, fan,
   power, VRAM): `nvtop`. Without it the GPU page shows less.
+
+- For the Load tab: `sh`, `awk`, `find`, `grep` and `sed`. No rights are
+  needed. GPU engines show with drivers that report their time in fdinfo
+  (amdgpu, i915), compute units with ROCm programs on amdgpu.
 
 ## Usage
 
@@ -89,3 +94,15 @@ drawn in one colour for the bar and in rainbow colours in the panel header.
 For the bar, a copy in the palette's `on_surface` colour is written to the
 plugin's data folder, one small file per colour; it changes within a second
 of the palette.
+
+**Load**: a tile per CPU thread, grouped by core, and per GPU a tile for
+graphics, compute, copy and video plus a square per compute unit, coloured
+from the theme's surface over its primary to its error colour. Point at one
+and the list beside it says which processes load it, and by how much. It
+measures once a second, and only while the tab shows. Its limits:
+
+- The kernel notes only where a task ran last, so its time counts for that
+  thread. Tasks that lived for less than one sample show as "Short-lived
+  tasks and the system".
+- The driver says how many compute units a program holds, not which ones.
+- Other users' programs don't appear under the GPU.
