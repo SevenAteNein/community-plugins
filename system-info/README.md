@@ -104,5 +104,7 @@ measures once a second, and only while the tab shows. Its limits:
 - The kernel notes only where a task ran last, so its time counts for that
   thread. Tasks that lived for less than one sample show as "Short-lived
   tasks and the system".
-- The driver says how many compute units a program holds, not which ones.
-- Other users' programs don't appear under the GPU.
+- The driver says how many compute units a ROCm program holds, not which
+  ones. Nor does it say how long: its share of Compute is what the card did
+  beyond graphics, split by the units held.
+- Other users' programs don't appear under the GPU, except ROCm ones.

@@ -67,7 +67,7 @@
     "failed": "The load could not be measured.",
     "hint_point": "Share of the whole processor. Point at a tile to see what loads it.",
     "hint_cpu": "Work counts for the thread it was last seen on.",
-    "hint_gpu": "Share of the engine's time. Other users' programs don't appear.",
+    "hint_gpu": "Share of the engine's time; for ROCm programs an estimate. Other users' programs don't appear, except ROCm ones.",
     "hint_units": "Only ROCm programs report these. The driver says how many units are in use, not which."
   }
 }

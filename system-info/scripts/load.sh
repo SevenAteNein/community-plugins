@@ -14,7 +14,7 @@
 #
 # A task's time counts for the CPU thread it was last seen on: the kernel keeps
 # no finer record. GPU times come from the drivers' fdinfo, so other users'
-# processes are missing.
+# processes are missing, except for ROCm.
 export LC_ALL=C
 wait_for=${1:-0.8}
 
@@ -31,18 +31,35 @@ for d in /sys/class/drm/card[0-9]*/device; do
   printf 'G\t%s\t%s\t%s\n' "${link##*/}" "$(cat "$d/mem_info_vram_total" 2>/dev/null || echo 0)" "$busy"
 done
 
+kfd= # "id:pci" of each GPU that ROCm knows
 for n in /sys/class/kfd/kfd/topology/nodes/*; do
   id=$(cat "$n/gpu_id" 2>/dev/null)
   [ "${id:-0}" != 0 ] || continue
   gpu=$(awk '$1 == "simd_count" { s = $2 } $1 == "simd_per_cu" { p = $2 } $1 == "location_id" { l = $2 } $1 == "domain" { d = $2 }
     END { printf "%04x:%02x:%02x.%d\t%d", d, int(l / 256) % 256, int(l / 8) % 32, l % 8, p ? s / p : 0 }' "$n/properties")
   printf 'K\t%s\n' "$gpu"
-  for o in /sys/class/kfd/kfd/proc/*/stats_"$id"/cu_occupancy; do
-    [ -r "$o" ] || continue
-    pid=${o#/sys/class/kfd/kfd/proc/}; pid=${pid%%/*}
-    printf 'O\t%s\t%s\t%s\t%s\n' "${gpu%%	*}" "$(cat "$o" 2>/dev/null || echo 0)" "$pid" "$(cat "/proc/$pid/comm" 2>/dev/null)"
-  done
+  kfd="$kfd $id=${gpu%%	*}"
 done
+
+# ROCm's work goes past the DRM layer, so fdinfo knows nothing of it. While the
+# time passes, look ten times at how many compute units each ROCm process holds
+# and how busy the card is as a whole.
+watch_kfd() {
+  look=0
+  while [ "$look" -lt 10 ]; do
+    look=$((look + 1))
+    for k in $kfd; do
+      echo "% look ${k#*=} $(cat "/sys/bus/pci/devices/${k#*=}/gpu_busy_percent" 2>/dev/null || echo 0)"
+      for o in /sys/class/kfd/kfd/proc/*/stats_"${k%%=*}"/cu_occupancy; do
+        { read -r units < "$o"; } 2>/dev/null || continue
+        [ "${units:-0}" != 0 ] || continue
+        pid=${o#/sys/class/kfd/kfd/proc/}
+        echo "% held ${k#*=} $units ${pid%%/*}"
+      done
+    done
+    sleep "$(awk "BEGIN { print $wait_for / 10 }")"
+  done
+}
 
 fds=$(find /proc/[0-9]*/fd -lname '/dev/dri/*' 2>/dev/null | sed 's#/fd/#/fdinfo/#')
 snapshot() {
@@ -53,9 +70,11 @@ snapshot() {
   [ -z "$fds" ] || grep -sHE '^drm-(pdev|client-id|engine-)' $fds
 }
 
-{ snapshot 1; sleep "$wait_for"; snapshot 2; } | awk '
+{ snapshot 1; if [ -n "$kfd" ]; then watch_kfd; else sleep "$wait_for"; fi; snapshot 2; } | awk '
   BEGIN { OFS = "\t" }
   $1 == "@" { shot = $2; at[shot] = $3; next }
+  $1 == "%" && $2 == "look" { looks[$3]++; whole[$3] += $4; next }
+  $1 == "%" && $2 == "held" { held[$3 SUBSEP $5] += $4; all_held[$3] += $4; next }
   /^cpu[0-9]/ {
     cpu = substr($1, 4); idle = $5 + $6; total = 0
     for (i = 2; i <= 9; i++) total += $i
@@ -96,6 +115,19 @@ snapshot() {
     time = at[2] - at[1]; if (time <= 0) exit 1
     for (cpu in busy) printf "C\t%s\t%.1f\n", cpu, busy[cpu]
     for (tid in ran) printf "P\t%s\t%.1f\t%s\t%s\t%s\n", on[tid], ran[tid] * 100 / (hz * time), owner[tid], proc[owner[tid]], task[tid] | "sort -t\"\t\" -k3,3nr | head -n 400"
+    # What the card did beyond graphics and Vulkan or OpenGL compute was ROCm,
+    # shared out by the units each process held.
+    for (key in spent) {
+      split(key, k, SUBSEP)
+      if (k[2] ~ /^(gfx|compute)$/) known[k[1]] += spent[key] / (time * 1e7)
+    }
+    for (key in held) {
+      split(key, k, SUBSEP)
+      units = held[key] / looks[k[1]]
+      printf "O\t%s\t%d\t%s\t%s\n", k[1], units < 1 ? 1 : units + 0.5, k[2], proc[k[2]]
+      rocm = whole[k[1]] / looks[k[1]] - known[k[1]]
+      if (rocm > 0) spent[k[1] SUBSEP "compute" SUBSEP k[2]] += rocm * held[key] / all_held[k[1]] * time * 1e7
+    }
     for (key in spent) {
       split(key, k, SUBSEP)
       printf "E\t%s\t%s\t%.1f\t%s\t%s\n", k[1], k[2], spent[key] / (time * 1e7), k[3], proc[k[3]] | "sort -t\"\t\" -k4,4nr"

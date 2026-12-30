@@ -67,7 +67,7 @@
     "failed": "Die Last ließ sich nicht messen.",
     "hint_point": "Anteil am ganzen Prozessor. Zeige auf ein Feld, um zu sehen, was es auslastet.",
     "hint_cpu": "Arbeit zählt für den Thread, auf dem sie zuletzt lief.",
-    "hint_gpu": "Anteil an der Zeit dieser Einheit. Programme anderer Benutzer fehlen.",
+    "hint_gpu": "Anteil an der Zeit dieser Einheit; bei ROCm-Programmen geschätzt. Programme anderer Benutzer fehlen, außer mit ROCm.",
     "hint_units": "Nur ROCm-Programme melden das. Der Treiber sagt, wie viele Einheiten belegt sind, nicht welche."
   }
 }
